@@ -1,0 +1,27 @@
+import { Command, CommandRunner, Option } from 'nest-commander';
+import { OutboxMessageRelay } from '../outbox-message-relay.service';
+
+interface BasicCommandOptions {
+    limit: number;
+}
+
+@Command({ name: 'dispatch-messages', description: 'dispatch messages' })
+export class DispatchMessages extends CommandRunner {
+    constructor(private readonly outboxMessageRelay: OutboxMessageRelay) {
+        super()
+    }
+
+    async run(passedParam: string[], options?: BasicCommandOptions): Promise<void> {
+        await this.outboxMessageRelay.handleMessage(options.limit);
+    }
+
+    @Option({
+        flags: '-l, --limit <limit>',
+        description: 'Limit option',
+        defaultValue: '10',
+    })
+    parseNumber(val: string): number {
+        return Number(val);
+    }
+
+}
